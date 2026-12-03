@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analizator Fonetic DOOM 3 — 5 Teste</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card-light:#273549;--text:#f8fafc;--muted:#94a3b8;--primary:#3b82f6;--primary-hover:#2563eb;--green:#16a34a;--green-bg:rgba(22,163,74,.16);--red:#dc2626;--red-bg:rgba(220,38,38,.16);--border:#334155;--amber:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}
+.container{width:100%;max-width:900px}
+header{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:16px 24px;border-radius:14px;border:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap;gap:12px}
+.title{font-size:1.15rem;font-weight:700;color:#60a5fa;letter-spacing:.4px}
+.stats{display:flex;gap:12px;font-weight:600;font-size:.92rem;flex-wrap:wrap}
+.badge{background:var(--card-light);padding:6px 14px;border-radius:999px;border:1px solid var(--border)}
+.test-selector{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:18px}
+.test-tab{padding:11px 12px;border-radius:12px;border:2px solid var(--border);background:var(--card);color:var(--muted);font-weight:700;font-size:.9rem;cursor:pointer;transition:all .15s;text-align:center}
+.test-tab:hover{border-color:#60a5fa;color:#fff}
+.test-tab.active{background:rgba(59,130,246,.2);border-color:#3b82f6;color:#fff}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;box-shadow:0 10px 25px rgba(0,0,0,.3)}
+.subtitle{text-align:center;font-size:.85rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:20px}
+.letters-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.letter-box{display:flex;flex-direction:column;align-items:center;gap:8px}
+.letter-tile{width:54px;height:60px;background:#273549;border:2px solid #475569;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.65rem;font-weight:800;text-transform:uppercase;color:#fff}
+.type-btn{min-width:60px;padding:6px 8px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#e2e8f0;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .15s}
+.type-btn:hover:not(:disabled){border-color:#60a5fa;background:#1e3a8a}
+.type-btn:disabled{cursor:default}
+.type-btn.selected-V{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+.type-btn.selected-C{background:#7e22ce;border-color:#c084fc;color:#fff}
+.type-btn.selected-SV{background:#b45309;border-color:#fbbf24;color:#fff}
+.type-btn.selected-A{background:#475569;border-color:#94a3b8;color:#fff}
+.type-btn.selected-CC{background:#be123c;border-color:#fb7185;color:#fff}
+.helper-legend{text-align:center;font-size:.85rem;color:var(--muted);margin-bottom:24px;line-height:1.5}
+.section-label{font-weight:700;font-size:.95rem;margin-bottom:10px;color:#cbd5e1}
+.options-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:22px}
+.syllables-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:24px}
+.opt-btn{padding:12px 14px;background:var(--card-light);border:2px solid var(--border);border-radius:10px;color:var(--text);font-weight:600;font-size:1rem;cursor:pointer;transition:all .15s;text-align:center}
+.opt-btn:hover:not(:disabled){border-color:#60a5fa}
+.opt-btn.active{border-color:#3b82f6;background:rgba(59,130,246,.25);color:#93c5fd}
+.opt-btn:disabled{cursor:default;opacity:.85}
+.action-btn{width:100%;padding:15px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;transition:background .15s}
+.action-btn:hover:not(:disabled){background:var(--primary-hover)}
+.action-btn:disabled{background:#334155;color:#64748b;cursor:not-allowed}
+.feedback-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:640px){.feedback-grid{grid-template-columns:1fr}}
+.fb-card{border-radius:12px;padding:18px;border:2px solid var(--border)}
+.fb-card.correct{background:var(--green-bg);border-color:var(--green)}
+.fb-card.wrong{background:var(--red-bg);border-color:var(--red)}
+.fb-card.official{background:rgba(59,130,246,.12);border-color:#3b82f6}
+.fb-header{font-weight:800;font-size:1rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.fb-card.correct .fb-header{color:#4ade80}
+.fb-card.wrong .fb-header{color:#f87171}
+.fb-card.official .fb-header{color:#60a5fa}
+.fb-detail{font-size:.92rem;margin-bottom:6px;color:#e2e8f0}
+.mini-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini-tag{padding:3px 8px;border-radius:6px;font-size:.8rem;font-weight:700;background:#0f172a;border:1px solid #475569}
+.mini-tag.ok{border-color:#22c55e;color:#4ade80}
+.mini-tag.bad{border-color:#ef4444;color:#f87171}
+.explanation-box{margin-top:14px;padding:14px;background:#0f172a;border-left:4px solid var(--amber);border-radius:8px;font-size:.92rem;color:#cbd5e1;line-height:1.5}
+.summary-item{background:var(--card-light);border-radius:12px;padding:16px;margin-bottom:12px;border-left:5px solid var(--green)}
+.summary-item.wrong{border-left-color:var(--red)}
+.filter-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:8px 16px;border-radius:8px;border:1px solid var(--border);background:var(--card-light);color:#fff;cursor:pointer;font-weight:600}
+.filter-btn.active{background:var(--primary);border-color:var(--primary)}
+</style>
+</head>
+
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title">DOOM 3 — ANALIZATOR FONETIC (5 TESTE)</div>
+    <div class="stats">
+      <div class="badge" id="score-badge">Scor: 0 / 0</div>
+      <div class="badge" id="progress-badge">Cuvântul 1 din 2</div>
+    </div>
+  </header>
+  <div class="test-selector">
+    <button class="test-tab active" id="tab-0" onclick="switchTest(0)">Testul 1</button>
+    <button class="test-tab" id="tab-1" onclick="switchTest(1)">Testul 2</button>
+    <button class="test-tab" id="tab-2" onclick="switchTest(2)">Testul 3</button>
+    <button class="test-tab" id="tab-3" onclick="switchTest(3)">Testul 4</button>
+    <button class="test-tab" id="tab-4" onclick="switchTest(4)">Testul 5</button>
+  </div>
+  <div id="game-area" class="panel">
+    <div class="subtitle" id="test-subtitle">Testul 1 • Cuvinte din culegere (DOOM 3)</div>
+    <div class="letters-row" id="letters-container"></div>
+    <div class="helper-legend">Apasă pe butoanele de sub litere pentru a alege:<br><strong>V</strong> (Vocală) • <strong>C</strong> (Consoană) • <strong>SV</strong> (Semivocală) • <strong>–</strong> (Literă ajutătoare) • <strong>C+C</strong> (Consoană dublă „x”)</div>
+    <div class="section-label">1. Câte sunete are cuvântul?</div>
+    <div class="options-grid" id="sounds-container"></div>
+    <div class="section-label">2. Alege despărțirea corectă în silabe:</div>
+    <div class="syllables-grid" id="syllables-container"></div>
+    <button id="submit-btn" class="action-btn" disabled>Verifică răspunsul</button>
+    <div id="feedback-section" style="display:none">
+      <div class="feedback-grid">
+        <div id="user-fb-card" class="fb-card">
+          <div class="fb-header"><span>RĂSPUNSUL TĂU</span><span id="user-status-label"></span></div>
+          <div class="fb-detail" id="user-sounds-fb"></div>
+          <div class="fb-detail" id="user-syllables-fb"></div>
+          <div class="mini-tags" id="user-letters-fb"></div>
+        </div>
+        <div class="fb-card official">
+          <div class="fb-header"><span>NORMA DOOM 3</span><span>✓ Corect</span></div>
+          <div class="fb-detail" id="off-sounds-fb"></div>
+          <div class="fb-detail" id="off-syllables-fb"></div>
+          <div class="mini-tags" id="off-letters-fb"></div>
+        </div>
+      </div>
+      <div class="explanation-box" id="explanation-text"></div>
+      <button id="next-btn" class="action-btn" style="margin-top:18px">Următorul cuvânt →</button>
+    </div>
+  </div>
+  <div id="summary-area" class="panel" style="display:none">
+    <h2 style="margin-bottom:8px;color:#60a5fa" id="summary-title">Rezumatul testului</h2>
+    <p id="final-score-text" style="margin-bottom:18px;font-size:1.1rem;font-weight:600"></p>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="renderSummary('all',this)">Toate cuvintele</button>
+      <button class="filter-btn" onclick="renderSummary('wrong',this)">Doar cuvintele greșite</button>
+      <button class="filter-btn" style="margin-left:auto;background:#16a34a;border-color:#16a34a" onclick="restartGame()">Reia acest test</button>
+    </div>
+    <div id="summary-list"></div>
+  </div>
+</div>
+<script>
+const RAW_TESTS=[
+// TESTUL 1
+[
+["cercei",["C","V","C","C","V","SV"],6,[5,6,7],["cer-cei"],["cer-cei","ce-rcei","cer-ce-i"],"Grupurile „ce” notează câte 2 sunete ([č]+[e]). În silaba a doua „ei” este diftong (6 litere, 6 sunete)."],
+["corporație",["C","V","C","C","V","C","V","C","V","V"],10,[9,10,11],["cor-po-ra-ți-e"],["cor-po-ra-ți-e","cor-po-ra-ție","corp-o-ra-ți-e"],"La final, „i-e” sunt vocale în hiat, formând silabe distincte (10 litere, 10 sunete)."],
+["tovărășie",["C","V","C","V","C","V","C","V","V"],9,[8,9,10],["to-vă-ră-și-e"],["to-vă-ră-și-e","to-vă-ră-șie","tov-ă-ră-și-e"],"Vocalele „i-e” de la final sunt în hiat (9 litere, 9 sunete)."],
+["coniac",["C","V","C","SV","V","C"],6,[5,6,7],["co-niac"],["co-niac","con-iac","co-ni-ac"],"Grupul „ia” este diftong (semivocală + vocală), iar consoana „n” trece la silaba a doua (6 litere, 6 sunete)."],
+["cervicală",["C","V","C","C","V","C","V","C","V"],9,[8,9,10],["cer-vi-ca-lă"],["cer-vi-ca-lă","ce-rvi-ca-lă","cerv-i-ca-lă"],"Grupul „ce” redă 2 sunete ([č]+[e]), iar „rv” se desparte normal între vocale (9 litere, 9 sunete)."],
+["nouăsprezece",["C","V","SV","V","C","C","C","V","C","V","C","V"],12,[10,11,12],["nouă-spre-ze-ce"],["nouă-spre-ze-ce","no-uă-spre-ze-ce","nou-ă-spre-ze-ce"],"Cuvânt compus: „nouă” (cu triftongul „ouă”) + „spre” + „ze” + „ce” (12 litere, 12 sunete)."],
+["ceasornicar",["C","–","V","C","V","C","C","V","C","V","C"],10,[9,10,11],["cea-sor-ni-car"],["cea-sor-ni-car","ce-a-sor-ni-car","ceas-or-ni-car"],"Grupul „ce” urmat de vocala „a” redă un singur sunet [č] (11 litere, 10 sunete)."],
+["triunghi",["C","C","V","V","C","C","–","–"],6,[5,6,8],["tri-unghi"],["tri-unghi","triunghi","tri-un-ghi"],"Vocalele „i-u” sunt în hiat, iar grupul final „ghi” redă un singur sunet [g'] (8 litere, 6 sunete)."],
+["concluzie",["C","V","C","C","C","V","C","V","V"],9,[8,9,10],["con-clu-zi-e"],["con-clu-zi-e","conc-lu-zi-e","con-clu-zie"],"Grupul „ncl” se desparte după prima consoană (n-cl), iar „i-e” sunt în hiat (9 litere, 9 sunete)."],
+["glaucom",["C","C","V","SV","C","V","C"],7,[6,7,8],["glau-com"],["glau-com","gla-u-com","glauc-om"],"Grupul „au” formează diftong în prima silabă (7 litere, 7 sunete)."],
+["miopie",["C","V","V","C","V","V"],6,[5,6,7],["mi-o-pi-e"],["mi-o-pi-e","mio-pi-e","mi-o-pie"],"Atât „i-o”, cât și „i-e” sunt vocale în hiat (6 litere, 6 sunete)."],
+["cincinal",["C","V","C","C","V","C","V","C"],8,[6,7,8],["cin-ci-nal"],["cin-ci-nal","cinc-i-nal","ci-nci-nal"],"Ambele grupuri „ci” sunt urmate de consoane, deci notează câte 2 sunete ([č]+[i]) (8 litere, 8 sunete)."],
+["leoaică",["C","V","SV","V","SV","C","V"],7,[6,7,8],["le-oai-că"],["le-oai-că","leoai-că","le-o-ai-că"],"Conține hiatul „e-o” și triftongul „oai” (7 litere, 7 sunete)."],
+["obiect",["V","C","SV","V","C","C"],6,[5,6,7],["o-biect"],["o-biect","ob-iect","o-bi-ect"],"Diftongul „ie” nu se desparte, iar consoana „b” trece la silaba a doua (6 litere, 6 sunete)."],
+["execuție",["V","C+C","V","C","V","C","V","V"],9,[8,9,10],["e-xe-cu-ți-e","ex-e-cu-ți-e"],["e-xe-cu-ți-e","ex-e-cu-ți-e","e-xe-cu-ție"],"Litera „x” notează 2 sunete [gz], iar „i-e” sunt în hiat (8 litere, 9 sunete)."],
+["mioară",["C","SV","SV","V","C","V"],6,[5,6,7],["mioa-ră"],["mioa-ră","mi-oa-ră","mio-a-ră"],"Grupul „ioa” formează triftong (semivocală + semivocală + vocală) în prima silabă (6 litere, 6 sunete)."],
+["erau",["SV","C","V","SV"],4,[3,4,5],["e-rau"],["e-rau","er-au","e-ra-u"],"La începutul formelor verbului „a fi” (eram, erai, era, erau), „e” se pronunță ca semivocală [ie], iar „au” este diftong (4 litere, 4 sunete)."],
+["ei",["SV","V"],2,[1,2,3],["ei"],["ei","e-i"],"Pronumele „ei” se pronunță [iei] (diftong ascendent: semivocală + vocală), fiind monosilabic (2 litere, 2 sunete)."],
+["este",["SV","C","C","V"],4,[3,4,5],["es-te"],["es-te","e-ste","est-e"],"În „este”, „e” inițial se pronunță [ie] (semivocală), iar grupul „st” se desparte s-t (4 litere, 4 sunete)."],
+["camionagiu",["C","V","C","V","V","C","V","C","V","SV"],10,[8,9,10],["ca-mi-o-na-giu"],["ca-mi-o-na-giu","ca-mio-na-giu","ca-mi-o-na-gi-u"],"Vocalele „i-o” sunt în hiat, iar la final „gi” (2 sunete) + semivocala „u” formează ultima silabă (10 litere, 10 sunete)."],
+["mai",["C","V","SV"],3,[2,3,4],["mai"],["mai","ma-i"],"Cuvânt monosilabic cu diftongul „ai” (vocală + semivocală) (3 litere, 3 sunete)."],
+["picioare",["C","V","C","–","SV","V","C","V"],7,[6,7,8],["pi-cioa-re"],["pi-cioa-re","pi-ci-oa-re","pic-ioa-re"],"Grupul „ci” urmat de diftongul „oa” redă un singur sunet [č] (8 litere, 7 sunete)."],
+["pleoapă",["C","C","SV","SV","V","C","V"],7,[6,7,8],["pleoa-pă"],["pleoa-pă","ple-oa-pă","pleo-a-pă"],"Conține triftongul „eoa” (semivocală + semivocală + vocală) în prima silabă (7 litere, 7 sunete)."],
+["iarnă",["SV","V","C","C","V"],5,[4,5,6],["iar-nă"],["iar-nă","ia-rnă","i-ar-nă"],"Diftongul „ia” (semivocală + vocală) se află în prima silabă (5 litere, 5 sunete)."],
+["mergeau",["C","V","C","C","–","V","SV"],6,[5,6,7],["mer-geau"],["mer-geau","mer-ge-au","merg-eau"],"Grupul „ge” urmat de diftongul „au” redă un singur sunet [ğ] (7 litere, 6 sunete)."],
+["cicoare",["C","V","C","SV","V","C","V"],7,[6,7,8],["ci-coa-re"],["ci-coa-re","ci-co-a-re","cic-oa-re"],"Prima silabă „ci” are 2 sunete ([č]+[i]), iar a doua conține diftongul „oa” (7 litere, 7 sunete)."],
+["cui",["C","V","SV"],3,[2,3,4],["cui"],["cui","cu-i"],"Cuvânt monosilabic cu diftongul „ui” (vocală + semivocală) (3 litere, 3 sunete)."],
+["două",["C","V","SV","V"],4,[3,4,5],["do-uă"],["do-uă","două","dou-ă"],"Se desparte „do-uă”, conținând diftongul „uă” în silaba a doua (4 litere, 4 sunete)."],
+["ponei",["C","V","C","V","SV"],5,[4,5,6],["po-nei"],["po-nei","po-ne-i","pon-ei"],"În silaba a doua, „ei” este diftong (vocală + semivocală) (5 litere, 5 sunete)."],
+["rouă",["C","V","SV","V"],4,[3,4,5],["ro-uă"],["ro-uă","rouă","rou-ă"],"Se desparte „ro-uă”, cu diftongul „uă” în a doua silabă (4 litere, 4 sunete)."]
+],
+
+// TESTUL 2
+[
+["caiet",["C","V","SV","V","C"],5,[4,5,6],["ca-iet"],["ca-iet","cai-et","ca-i-et"],"Grupul „ie” formează diftong în silaba a doua (5 litere, 5 sunete)."],
+["alge",["V","C","C","V"],4,[3,4,5],["al-ge"],["al-ge","a-lge","alg-e"],"Grupul „ge” nu este urmat de vocală, deci notează 2 sunete ([ğ]+[e]) (4 litere, 4 sunete)."],
+["excursie",["V","C+C","C","V","C","C","V","V"],9,[8,9,10],["ex-cur-si-e"],["ex-cur-si-e","e-xcur-si-e","ex-cur-sie"],"Litera „x” notează 2 sunete [ks], iar „i-e” sunt vocale în hiat (8 litere, 9 sunete)."],
+["ciorchine",["C","–","V","C","C","–","V","C","V"],7,[6,7,9],["cior-chi-ne"],["cior-chi-ne","ci-or-chi-ne","ciorch-i-ne"],"„ci” înainte de „o” = 1 sunet [č], iar „chi” înainte de consoană = 2 sunete [k']+[i] (9 litere, 7 sunete)."],
+["școlărește",["C","C","V","C","V","C","V","C","C","V"],10,[9,10,11],["șco-lă-reș-te"],["șco-lă-reș-te","șco-lă-re-ște","școl-ă-reș-te"],"Grupul „șt” se desparte între cele două consoane (ș-t) (10 litere, 10 sunete)."],
+["scrie",["C","C","C","V","V"],5,[4,5,6],["scri-e"],["scri-e","scrie","scr-i-e"],"Vocalele „i-e” de la final sunt în hiat (5 litere, 5 sunete)."],
+["școlar",["C","C","V","C","V","C"],6,[5,6,7],["șco-lar"],["șco-lar","școl-ar","ș-co-lar"],"Consoana „l” dintre vocale trece la silaba a doua (6 litere, 6 sunete)."],
+["bucurie",["C","V","C","V","C","V","V"],7,[6,7,8],["bu-cu-ri-e"],["bu-cu-ri-e","bu-cu-rie","buc-u-ri-e"],"Vocalele „i-e” sunt în hiat, formând silabe diferite (7 litere, 7 sunete)."],
+["bucuros",["C","V","C","V","C","V","C"],7,[6,7,8],["bu-cu-ros"],["bu-cu-ros","buc-u-ros","bu-cur-os"],"Fiecare literă corespunde unui sunet (7 litere, 7 sunete)."],
+["învățător",["V","C","C","V","C","V","C","V","C"],9,[8,9,10],["în-vă-ță-tor"],["în-vă-ță-tor","î-nvă-ță-tor","în-vă-țăt-or"],"Grupul „nv” se desparte între consoane (n-v) (9 litere, 9 sunete)."],
+["învăța",["V","C","C","V","C","V"],6,[5,6,7],["în-vă-ța"],["în-vă-ța","î-nvă-ța","în-văț-a"],"Despărțire normală între consoane (6 litere, 6 sunete)."],
+["ghiozdan",["C","–","SV","V","C","C","V","C"],7,[6,7,8],["ghioz-dan"],["ghioz-dan","ghi-oz-dan","ghio-zdan"],"Grupul „ghi” urmat de vocală notează un singur sunet [g'], iar „io” este diftong (8 litere, 7 sunete)."],
+["cuminte",["C","V","C","V","C","C","V"],7,[6,7,8],["cu-min-te"],["cu-min-te","cum-in-te","cu-mi-nte"],"Grupul „nt” se desparte n-t (7 litere, 7 sunete)."],
+["coleg",["C","V","C","V","C"],5,[4,5,6],["co-leg"],["co-leg","col-eg"],"Consoana „l” trece la silaba a doua (5 litere, 5 sunete)."],
+["colegial",["C","V","C","V","C","V","V","C"],8,[7,8,9],["co-le-gi-al"],["co-le-gi-al","co-le-gial","col-e-gi-al"],"Grupul „gi” notează 2 sunete ([ğ]+[i]), iar „i-a” sunt vocale în hiat (8 litere, 8 sunete)."],
+["trivial",["C","C","V","C","V","V","C"],7,[6,7,8],["tri-vi-al"],["tri-vi-al","tri-vial","triv-i-al"],"Vocalele „i-a” se află în hiat (7 litere, 7 sunete)."],
+["exercitat",["V","C+C","V","C","C","V","C","V","C"],10,[9,10,11],["e-xer-ci-tat","ex-er-ci-tat"],["e-xer-ci-tat","ex-er-ci-tat","e-xer-cit-at"],"Litera „x” notează 2 sunete [gz], iar „ci” = 2 sunete [č]+[i] (9 litere, 10 sunete)."],
+["exiști",["V","C+C","V","C","C","–"],6,[5,6,7],["e-xiști","ex-iști"],["e-xiști","ex-iști","e-xiș-ti"],"Litera „x” = [gz] (+1 sunet), dar „i” final este șoptit (-1 sunet), rezultând 6 litere și 6 sunete."],
+["ele",["SV","C","V"],3,[2,3,4],["e-le"],["e-le","el-e"],"Pronumele „ele” se pronunță [iele], cu „e” inițial semivocală (3 litere, 3 sunete)."],
+["criteriu",["C","C","V","C","V","C","SV","V"],8,[7,8,9],["cri-te-riu"],["cri-te-riu","cri-te-ri-u","crit-e-riu"],"La final, „iu” este diftong (semivocală + vocală) (8 litere, 8 sunete)."],
+["maiou",["C","V","SV","V","SV"],5,[4,5,6],["ma-iou"],["ma-iou","mai-ou","ma-i-ou"],"În silaba a doua, „iou” formează triftong (semivocală + vocală + semivocală) (5 litere, 5 sunete)."],
+["erați",["SV","C","V","C","–"],4,[3,4,5],["e-rați"],["e-rați","er-ați","e-ra-ți"],"„e” inițial = [ie] (semivocală), iar „i” final este șoptit (ajutător) (5 litere, 4 sunete)."],
+["puteau",["C","V","C","SV","V","SV"],6,[5,6,7],["pu-teau"],["pu-teau","pu-te-au","put-eau"],"Silaba a doua conține triftongul „eau” (semivocală + vocală + semivocală) (6 litere, 6 sunete)."],
+["posibilitatea",["C","V","C","V","C","V","C","V","C","V","C","SV","V"],13,[12,13,14],["po-si-bi-li-ta-tea"],["po-si-bi-li-ta-tea","po-si-bi-li-ta-te-a","pos-i-bi-li-ta-tea"],"La final, „ea” este diftong (semivocală + vocală) (13 litere, 13 sunete)."],
+["frați",["C","C","V","C","–"],4,[3,4,5],["frați"],["frați","fra-ți"],"Cuvânt monosilabic; „i” final este șoptit (literă ajutătoare) (5 litere, 4 sunete)."],
+["examene",["V","C+C","V","C","V","C","V"],8,[7,8,9],["e-xa-me-ne","ex-a-me-ne"],["e-xa-me-ne","ex-a-me-ne","e-xam-e-ne"],"Litera „x” notează 2 sunete [gz] (7 litere, 8 sunete)."],
+["doină",["C","V","SV","C","V"],5,[4,5,6],["doi-nă"],["doi-nă","do-i-nă","doin-ă"],"Prima silabă conține diftongul „oi” (vocală + semivocală) (5 litere, 5 sunete)."],
+["clauză",["C","C","V","SV","C","V"],6,[5,6,7],["clau-ză"],["clau-ză","cla-u-ză","clauz-ă"],"Grupul „au” este diftong (vocală + semivocală) (6 litere, 6 sunete)."],
+["plictiseală",["C","C","V","C","C","V","C","SV","V","C","V"],11,[10,11,12],["plic-ti-sea-lă"],["plic-ti-sea-lă","pli-cti-sea-lă","plic-ti-se-a-lă"],"Grupul „ct” se desparte c-t, iar „ea” este diftong (11 litere, 11 sunete)."],
+["veneau",["C","V","C","SV","V","SV"],6,[5,6,7],["ve-neau"],["ve-neau","ve-ne-au","ven-eau"],"Silaba a doua conține triftongul „eau” (6 litere, 6 sunete)."]
+],
+
+// TESTUL 3
+[
+["culoar",["C","V","C","SV","V","C"],6,[5,6,7],["cu-loar"],["cu-loar","cu-lo-ar","cul-oar"],"Grupul „oa” este diftong (semivocală + vocală) (6 litere, 6 sunete)."],
+["contribuiai",["C","V","C","C","C","V","C","V","SV","V","SV"],11,[10,11,12],["con-tri-bu-iai"],["con-tri-bu-iai","con-tri-bu-i-ai","cont-ri-bu-iai"],"Silaba finală conține triftongul „iai” (semivocală + vocală + semivocală) (11 litere, 11 sunete)."],
+["lupoaică",["C","V","C","SV","V","SV","C","V"],8,[7,8,9],["lu-poai-că"],["lu-poai-că","lu-po-ai-că","lup-oai-că"],"Conține triftongul „oai” în silaba a doua (8 litere, 8 sunete)."],
+["idiot",["V","C","V","V","C"],5,[4,5,6],["i-di-ot"],["i-di-ot","i-diot","id-i-ot"],"Vocalele „i-o” sunt în hiat, formând silabe separate (5 litere, 5 sunete)."],
+["pasiune",["C","V","C","V","V","C","V"],7,[6,7,8],["pa-si-u-ne"],["pa-si-u-ne","pa-siu-ne","pas-i-u-ne"],"Vocalele „i-u” sunt în hiat (7 litere, 7 sunete)."],
+["câine",["C","V","SV","C","V"],5,[4,5,6],["câi-ne"],["câi-ne","câ-i-ne","câin-e"],"Prima silabă conține diftongul „âi” (vocală + semivocală) (5 litere, 5 sunete)."],
+["grâul",["C","C","V","V","C"],5,[4,5,6],["grâ-ul"],["grâ-ul","grâul"],"Vocalele „â” și „u” sunt în hiat (5 litere, 5 sunete)."],
+["frâu",["C","C","V","SV"],4,[3,4,5],["frâu"],["frâu","frâ-u"],"Cuvânt monosilabic cu diftongul „âu” (vocală + semivocală) (4 litere, 4 sunete)."],
+["încuiat",["V","C","C","V","SV","V","C"],7,[6,7,8],["în-cu-iat"],["în-cu-iat","în-cui-at","în-cu-i-at"],"Vocalele „u-i” sunt în hiat, iar „ia” formează diftong în ultima silabă (7 litere, 7 sunete)."],
+["ziua",["C","V","SV","V"],4,[3,4,5],["zi-ua"],["zi-ua","ziua","ziu-a"],"Se desparte „zi-ua”, cu diftongul „ua” (semivocală + vocală) în silaba a doua (4 litere, 4 sunete)."],
+["reacție",["C","V","V","C","C","V","V"],7,[6,7,8],["re-ac-ți-e"],["re-ac-ți-e","reac-ți-e","re-ac-ție"],"Conține două hiaturi: „e-a” și „i-e”, iar „ct” se desparte c-ț (7 litere, 7 sunete)."],
+["pecete",["C","V","C","V","C","V"],6,[4,5,6],["pe-ce-te"],["pe-ce-te","pec-e-te","pe-cet-e"],"Grupul „ce” redă 2 sunete ([č]+[e]) (6 litere, 6 sunete)."],
+["ceașcă",["C","–","V","C","C","V"],5,[4,5,6],["ceaș-că"],["ceaș-că","ce-aș-că","cea-șcă"],"Grupul „ce” urmat de vocala „a” notează un singur sunet [č] (6 litere, 5 sunete)."],
+["arici",["V","C","V","C","–"],4,[3,4,5],["a-rici"],["a-rici","a-ri-ci","ar-ici"],"Grupul „ci” la final de cuvânt redă un singur sunet [č], iar „i” final este șoptit (5 litere, 4 sunete)."],
+["urechi",["V","C","V","C","–","–"],4,[3,4,6],["u-rechi"],["u-rechi","u-re-chi","ur-echi"],"Grupul „chi” la final de cuvânt notează un singur sunet [k'] (6 litere, 4 sunete)."],
+["vegheau",["C","V","C","–","–","V","SV"],5,[4,5,7],["ve-gheau"],["ve-gheau","veg-heau","ve-ghe-au"],"Grupul „ghe” urmat de diftongul „au” notează un singur sunet [g'] (7 litere, 5 sunete)."],
+["ghicitoare",["C","–","V","C","V","C","SV","V","C","V"],9,[8,9,10],["ghi-ci-toa-re"],["ghi-ci-toa-re","ghic-i-toa-re","ghi-ci-to-a-re"],"„ghi” = 2 sunete ([g']+[i]), „ci” = 2 sunete ([č]+[i]), iar „oa” este diftong (10 litere, 9 sunete)."],
+["ceață",["C","–","V","C","V"],4,[3,4,5],["cea-ță"],["cea-ță","ce-a-ță","ceaț-ă"],"Grupul „ce” urmat de vocala „a” redă un singur sunet [č] (5 litere, 4 sunete)."],
+["general",["C","V","C","V","C","V","C"],7,[6,7,8],["ge-ne-ral"],["ge-ne-ral","gen-e-ral","ge-ner-al"],"Grupul „ge” notează 2 sunete ([ğ]+[e]) (7 litere, 7 sunete)."],
+["liceal",["C","V","C","–","V","C"],5,[4,5,6],["li-ceal"],["li-ceal","li-ce-al","lic-eal"],"Grupul „ce” urmat de vocala „a” redă un singur sunet [č] (6 litere, 5 sunete)."],
+["chenar",["C","–","V","C","V","C"],5,[4,5,6],["che-nar"],["che-nar","chen-ar","ch-e-nar"],"Grupul „che” notează 2 sunete ([k']+[e]) (6 litere, 5 sunete)."],
+["vraci",["C","C","V","C","–"],4,[3,4,5],["vraci"],["vraci","vra-ci"],"Cuvânt monosilabic; „ci” la final notează un singur sunet [č] (5 litere, 4 sunete)."],
+["niciodată",["C","V","C","–","V","C","V","C","V"],8,[7,8,9],["ni-cio-da-tă"],["ni-cio-da-tă","ni-ci-o-da-tă","nic-io-da-tă"],"Grupul „ci” urmat de vocala „o” redă un singur sunet [č] (9 litere, 8 sunete)."],
+["chin",["C","–","V","C"],3,[2,3,4],["chin"],["chin","chi-n"],"Grupul „chi” urmat de consoană redă 2 sunete ([k']+[i]) (4 litere, 3 sunete)."],
+["argilă",["V","C","C","V","C","V"],6,[5,6,7],["ar-gi-lă"],["ar-gi-lă","a-rgi-lă","arg-i-lă"],"Grupul „gi” notează 2 sunete ([ğ]+[i]) (6 litere, 6 sunete)."],
+["gingie",["C","V","C","C","V","V"],6,[4,5,6],["gin-gi-e"],["gin-gi-e","gin-gie","gi-ngi-e"],"Ambele grupuri „gi” notează câte 2 sunete ([ğ]+[i]), iar „i-e” sunt în hiat (6 litere, 6 sunete)."],
+["ulcea",["V","C","C","–","V"],4,[3,4,5],["ul-cea"],["ul-cea","ul-ce-a","u-lcea"],"Grupul „ce” urmat de vocala „a” redă un singur sunet [č] (5 litere, 4 sunete)."],
+["ghiocel",["C","–","SV","V","C","V","C"],6,[5,6,7],["ghio-cel"],["ghio-cel","ghi-o-cel","ghioc-el"],"„ghi” înainte de vocală = 1 sunet [g'], „io” este diftong, iar „ce” = 2 sunete [č]+[e] (7 litere, 6 sunete)."],
+["geometrie",["C","V","V","C","V","C","C","V","V"],9,[8,9,10],["ge-o-me-tri-e"],["ge-o-me-tri-e","geo-me-tri-e","ge-o-met-ri-e"],"„ge” = 2 sunete ([ğ]+[e]), iar „e-o” și „i-e” sunt vocale în hiat (9 litere, 9 sunete)."],
+["dragi",["C","C","V","C","–"],4,[3,4,5],["dragi"],["dragi","dra-gi"],"Grupul „gi” la final de cuvânt redă un singur sunet [ğ], iar „i” final este șoptit (5 litere, 4 sunete)."]
+],
+
+// TESTUL 4
+[
+["mergi",["C","V","C","C","–"],4,[3,4,5],["mergi"],["mergi","mer-gi"],"Grupul „gi” la final de cuvânt notează un singur sunet [ğ], iar „i” final este șoptit (5 litere, 4 sunete)."],
+["gem",["C","V","C"],3,[2,3,4],["gem"],["gem","ge-m"],"Grupul „ge” urmat de consoană redă 2 sunete ([ğ]+[e]) (3 litere, 3 sunete)."],
+["ceas",["C","–","V","C"],3,[2,3,4],["ceas"],["ceas","ce-as"],"Grupul „ce” urmat de vocala „a” redă un singur sunet [č] (4 litere, 3 sunete)."],
+["eu",["SV","V"],2,[1,2,3],["eu"],["eu","e-u"],"Pronumele „eu” se pronunță [ieu] (diftong ascendent: semivocală + vocală), fiind monosilabic (2 litere, 2 sunete)."],
+["picior",["C","V","C","–","V","C"],5,[4,5,6],["pi-cior"],["pi-cior","pi-ci-or","pic-ior"],"Grupul „ci” urmat de vocala „o” redă un singur sunet [č] (6 litere, 5 sunete)."],
+["cioban",["C","–","V","C","V","C"],5,[4,5,6],["cio-ban"],["cio-ban","ci-o-ban","ciob-an"],"Grupul „ci” urmat de vocala „o” redă un singur sunet [č] (6 litere, 5 sunete)."],
+["ciolan",["C","–","V","C","V","C"],5,[4,5,6],["cio-lan"],["cio-lan","ci-o-lan","ciol-an"],"Grupul „ci” urmat de vocala „o” redă un singur sunet [č] (6 litere, 5 sunete)."],
+["urechelniță",["V","C","V","C","–","V","C","C","V","C","V"],10,[9,10,11],["u-re-chel-ni-ță"],["u-re-chel-ni-ță","u-rech-el-ni-ță","u-re-chel-niț-ă"],"Grupul „che” urmat de consoană redă 2 sunete ([k']+[e]), iar „ln” se desparte l-n (11 litere, 10 sunete)."],
+["ghindă",["C","–","V","C","C","V"],5,[4,5,6],["ghin-dă"],["ghin-dă","ghi-ndă","ghind-ă"],"Grupul „ghi” urmat de consoană notează 2 sunete ([g']+[i]) (6 litere, 5 sunete)."],
+["arce",["V","C","C","V"],4,[3,4,5],["ar-ce"],["ar-ce","a-rce","arc-e"],"Grupul „ce” redă 2 sunete ([č]+[e]) (4 litere, 4 sunete)."],
+["concediu",["C","V","C","C","V","C","SV","V"],8,[6,7,8],["con-ce-diu"],["con-ce-diu","con-ce-di-u","conc-e-diu"],"Grupul „ce” = 2 sunete ([č]+[e]), iar „iu” final este diftong (8 litere, 8 sunete)."],
+["xilofon",["C+C","V","C","V","C","V","C"],8,[7,8,9],["xi-lo-fon"],["xi-lo-fon","xil-o-fon","xi-lof-on"],"Litera „x” notează 2 sunete [ks], deci cuvântul are 7 litere și 8 sunete."],
+["geamgiu",["C","–","V","C","C","V","SV"],6,[5,6,7],["geam-giu"],["geam-giu","gea-mgiu","geam-gi-u"],"„ge” înainte de vocală = 1 sunet [ğ], iar „giu” = 3 sunete ([ğ]+[i]+[u]) (7 litere, 6 sunete)."],
+["căciulă",["C","V","C","–","V","C","V"],6,[5,6,7],["că-ciu-lă"],["că-ciu-lă","că-ci-u-lă","căci-u-lă"],"Grupul „ci” urmat de vocala „u” redă un singur sunet [č] (7 litere, 6 sunete)."],
+["xeroxat",["C+C","V","C","V","C+C","V","C"],9,[7,8,9],["xe-ro-xat","xe-rox-at"],["xe-ro-xat","xe-rox-at","xer-o-xat"],"Cuvântul conține doi de „x” (ambii citiți [ks], câte 2 sunete fiecare), rezultând 7 litere și 9 sunete."],
+["maci",["C","V","C","–"],3,[2,3,4],["maci"],["maci","ma-ci"],"Cuvânt monosilabic; „ci” la final redă un singur sunet [č] (4 litere, 3 sunete)."],
+["prefix",["C","C","V","C","V","C+C"],7,[6,7,8],["pre-fix"],["pre-fix","pref-ix","p-re-fix"],"Litera „x” finală notează 2 sunete [ks] (6 litere, 7 sunete)."],
+["ceară",["C","–","V","C","V"],4,[3,4,5],["cea-ră"],["cea-ră","ce-a-ră","cear-ă"],"Grupul „ce” urmat de vocala „a” redă un singur sunet [č] (5 litere, 4 sunete)."],
+["ginere",["C","V","C","V","C","V"],6,[4,5,6],["gi-ne-re"],["gi-ne-re","gin-e-re","gi-ner-e"],"Grupul „gi” redă 2 sunete ([ğ]+[i]) (6 litere, 6 sunete)."],
+["ghem",["C","–","V","C"],3,[2,3,4],["ghem"],["ghem","ghe-m"],"Grupul „ghe” urmat de consoană notează 2 sunete ([g']+[e]) (4 litere, 3 sunete)."],
+["origine",["V","C","V","C","V","C","V"],7,[5,6,7],["o-ri-gi-ne"],["o-ri-gi-ne","or-i-gi-ne","o-ri-gin-e"],"Grupul „gi” redă 2 sunete ([ğ]+[i]) (7 litere, 7 sunete)."],
+["ureche",["V","C","V","C","–","V"],5,[4,5,6],["u-re-che"],["u-re-che","ur-e-che","u-rech-e"],"Grupul „che” la final redă 2 sunete ([k']+[e]) (6 litere, 5 sunete)."],
+["taxă",["C","V","C+C","V"],5,[4,5,6],["ta-xă","tax-ă"],["ta-xă","tax-ă","t-a-xă"],"Litera „x” notează 2 sunete [ks] (4 litere, 5 sunete)."],
+["cerceluși",["C","V","C","C","V","C","V","C","–"],8,[6,7,8],["cer-ce-luși"],["cer-ce-luși","cer-ce-lu-și","ce-rce-luși"],"Grupurile „ce” au câte 2 sunete ([č]+[e]), iar „i” final este șoptit (9 litere, 8 sunete)."],
+["cinci",["C","V","C","C","–"],4,[3,4,5],["cinci"],["cinci","cin-ci"],"Primul „ci” = 2 sunete ([č]+[i]), iar al doilea „ci” final = 1 sunet [č] (5 litere, 4 sunete)."],
+["pixuri",["C","V","C+C","V","C","–"],6,[5,6,7],["pi-xuri","pix-uri"],["pi-xuri","pix-uri","pi-xu-ri"],"Litera „x” = [ks] (+1 sunet), iar „i” final este șoptit (-1 sunet), rezultând 6 litere și 6 sunete."],
+["ghemotoace",["C","–","V","C","V","C","SV","V","C","V"],9,[8,9,10],["ghe-mo-toa-ce"],["ghe-mo-toa-ce","ghem-o-toa-ce","ghe-mo-to-a-ce"],"„ghe” = 2 sunete ([g']+[e]), „oa” este diftong, iar „ce” = 2 sunete ([č]+[e]) (10 litere, 9 sunete)."],
+["prichindel",["C","C","V","C","–","V","C","C","V","C"],9,[8,9,10],["pri-chin-del"],["pri-chin-del","prich-in-del","pri-chind-el"],"Grupul „chi” urmat de consoană notează 2 sunete ([k']+[i]) (10 litere, 9 sunete)."],
+["geană",["C","–","V","C","V"],4,[3,4,5],["gea-nă"],["gea-nă","ge-a-nă","gean-ă"],"Grupul „ge” urmat de vocala „a” redă un singur sunet [ğ] (5 litere, 4 sunete)."],
+["baci",["C","V","C","–"],3,[2,3,4],["baci"],["baci","ba-ci"],"Cuvânt monosilabic; „ci” la final redă un singur sunet [č] (4 litere, 3 sunete)."]
+],
+
+// TESTUL 5
+[
+["chimen",["C","–","V","C","V","C"],5,[4,5,6],["chi-men"],["chi-men","chim-en","ch-i-men"],"Grupul „chi” urmat de consoană redă 2 sunete ([k']+[i]) (6 litere, 5 sunete)."],
+["girafă",["C","V","C","V","C","V"],6,[4,5,6],["gi-ra-fă"],["gi-ra-fă","gir-a-fă","gi-raf-ă"],"Grupul „gi” notează 2 sunete ([ğ]+[i]) (6 litere, 6 sunete)."],
+["copci",["C","V","C","C","–"],4,[3,4,5],["copci"],["copci","cop-ci"],"Cuvânt monosilabic; „ci” la final redă un singur sunet [č] (5 litere, 4 sunete)."],
+["geantă",["C","–","V","C","C","V"],5,[4,5,6],["gean-tă"],["gean-tă","ge-an-tă","gea-ntă"],"Grupul „ge” urmat de vocala „a” notează un singur sunet [ğ] (6 litere, 5 sunete)."],
+["ger",["C","V","C"],3,[2,3,4],["ger"],["ger","ge-r"],"Grupul „ge” redă 2 sunete ([ğ]+[e]) (3 litere, 3 sunete)."],
+["cârlige",["C","V","C","C","V","C","V"],7,[5,6,7],["câr-li-ge"],["câr-li-ge","câ-rli-ge","câr-lig-e"],"Grupul „ge” redă 2 sunete ([ğ]+[e]) (7 litere, 7 sunete)."],
+["chef",["C","–","V","C"],3,[2,3,4],["chef"],["chef","che-f"],"Grupul „che” urmat de consoană redă 2 sunete ([k']+[e]) (4 litere, 3 sunete)."],
+["cheamă",["C","–","–","V","C","V"],4,[3,4,6],["chea-mă"],["chea-mă","che-a-mă","ch-ea-mă"],"Grupul „che” urmat de vocala „a” redă un singur sunet [k'] (6 litere, 4 sunete)."],
+["ochii",["V","C","–","–","V"],3,[2,3,5],["o-chii"],["o-chii","ochii","o-chi-i"],"Conform baremului oficial, grupul „chi” urmat de vocala „i” redă un singur sunet [k'] + vocala [i] = 3 sunete (5 litere)."],
+["chiorâș",["C","–","–","V","C","V","C"],5,[4,5,7],["chio-râș"],["chio-râș","chi-o-râș","chior-âș"],"Grupul „chi” urmat de vocala „o” notează un singur sunet [k'] (7 litere, 5 sunete)."],
+["gheată",["C","–","–","V","C","V"],4,[3,4,6],["ghea-tă"],["ghea-tă","ghe-a-tă","gheat-ă"],"Grupul „ghe” urmat de vocala „a” notează un singur sunet [g'] (6 litere, 4 sunete)."],
+["gheață",["C","–","–","V","C","V"],4,[3,4,6],["ghea-ță"],["ghea-ță","ghe-a-ță","gheaț-ă"],"Grupul „ghe” urmat de vocala „a” notează un singur sunet [g'] (6 litere, 4 sunete)."],
+["ghimpat",["C","–","V","C","C","V","C"],6,[5,6,7],["ghim-pat"],["ghim-pat","ghi-mpat","ghimp-at"],"Grupul „ghi” urmat de consoană redă 2 sunete ([g']+[i]) (7 litere, 6 sunete)."],
+["dreptunghi",["C","C","V","C","C","V","C","C","–","–"],8,[7,8,10],["drep-tunghi"],["drep-tunghi","drept-unghi","drep-tun-ghi"],"Grupul „ghi” la final de cuvânt redă un singur sunet [g'] (10 litere, 8 sunete)."],
+["trafic",["C","C","V","C","V","C"],6,[5,6,7],["tra-fic"],["tra-fic","traf-ic"],"Accentul corect în DOOM 3 este pe prima silabă: trá-fic (6 litere, 6 sunete)."],
+["complice",["C","V","C","C","C","V","C","V"],8,[6,7,8],["com-pli-ce"],["com-pli-ce","comp-li-ce","com-plic-e"],"Grupul „mpl” se desparte după prima consoană (m-pl), iar „ce” = 2 sunete (8 litere, 8 sunete)."],
+["filozof",["C","V","C","V","C","V","C"],7,[6,7,8],["fi-lo-zof"],["fi-lo-zof","fil-o-zof","fi-loz-of"],"Accentul corect este pe ultima silabă: fi-lo-zóf (7 litere, 7 sunete)."],
+["concurs",["C","V","C","C","V","C","C"],7,[6,7,8],["con-curs"],["con-curs","conc-urs"],"Accentul corect este pe silaba a doua: con-cúrs (7 litere, 7 sunete)."],
+["butelie",["C","V","C","V","C","V","V"],7,[5,6,7],["bu-te-li-e"],["bu-te-li-e","bu-te-lie","but-e-li-e"],"Vocalele „i-e” sunt în hiat, iar accentul este pe „li”: bu-te-lí-e (7 litere, 7 sunete)."],
+["ciment",["C","V","C","V","C","C"],6,[4,5,6],["ci-ment"],["ci-ment","cim-ent"],"Grupul „ci” = 2 sunete ([č]+[i]), iar accentul este pe ultima silabă: ci-mént (6 litere, 6 sunete)."],
+["constructor",["C","V","C","C","C","C","V","C","C","V","C"],11,[10,11,12],["con-struc-tor"],["con-struc-tor","cons-truc-tor","con-struct-or"],"Grupul „nstr” se desparte după prima consoană (n-str) (11 litere, 11 sunete)."],
+["regizor",["C","V","C","V","C","V","C"],7,[5,6,7],["re-gi-zor"],["re-gi-zor","reg-i-zor","re-giz-or"],"Grupul „gi” = 2 sunete ([ğ]+[i]), iar accentul este pe ultima silabă: re-gi-zór (7 litere, 7 sunete)."],
+["vapor",["C","V","C","V","C"],5,[4,5,6],["va-por"],["va-por","vap-or"],"Accentul corect este pe ultima silabă: va-pór (5 litere, 5 sunete)."],
+["bibliotecă",["C","V","C","C","V","V","C","V","C","V"],10,[8,9,10],["bi-bli-o-te-că"],["bi-bli-o-te-că","bib-li-o-te-că","bi-blio-te-că"],"Grupul „bl” trece la silaba a doua (bi-bli), iar „i-o” sunt în hiat (10 litere, 10 sunete)."],
+["fizionomie",["C","V","C","V","V","C","V","C","V","V"],10,[8,9,10],["fi-zi-o-no-mi-e"],["fi-zi-o-no-mi-e","fi-zio-no-mi-e","fi-zi-o-no-mie"],"Conține două hiaturi: „i-o” și „i-e” (10 litere, 10 sunete)."],
+["raritate",["C","V","C","V","C","V","C","V"],8,[7,8,9],["ra-ri-ta-te"],["ra-ri-ta-te","rar-i-ta-te","ra-ri-tat-e"],"Fiecare consoană între vocale trece la silaba următoare (8 litere, 8 sunete)."],
+["zăcământ",["C","V","C","V","C","V","C","C"],8,[7,8,9],["ză-că-mânt"],["ză-că-mânt","zăc-ă-mânt","ză-căm-ânt"],"Accentul este pe ultima silabă: ză-că-mânt (8 litere, 8 sunete)."],
+["alei",["V","C","V","SV"],4,[3,4,5],["a-lei"],["a-lei","a-le-i","al-ei"],"În silaba a doua, „ei” este diftong (vocală + semivocală) (4 litere, 4 sunete)."],
+["nouă",["C","V","SV","V"],4,[3,4,5],["no-uă"],["no-uă","nouă","nou-ă"],"Se desparte „no-uă”, conținând diftongul „uă” în silaba a doua (4 litere, 4 sunete)."],
+["păcate",["C","V","C","V","C","V"],6,[5,6,7],["pă-ca-te"],["pă-ca-te","păc-a-te","pă-cat-e"],"Accentul corect este pe silaba a doua: pă-cá-te (6 litere, 6 sunete)."]
+]
+
+];
+const TESTS=RAW_TESTS.map(t=>t.map(r=>({word:r[0],letters:Array.from(r[0]),types:r[1],sounds:r[2],soundOpts:r[3],correctSyl:r[4],sylOpts:r[5],note:r[6]})));
+const CYCLE_OPTIONS=["V","C","SV","–","C+C"];
+let currentTestIdx=0,currentIndex=0,score=0,userChoices=[],selectedLetterTypes=[],selectedSoundCount=null,selectedSyllable=null,answered=false;
+function switchTest(i){currentTestIdx=i;document.querySelectorAll(".test-tab").forEach((t,idx)=>t.classList.toggle("active",idx===i));document.getElementById("test-subtitle").textContent="Testul "+(i+1)+" • Cuvinte din culegere (DOOM 3)";restartGame()}
+function initWord(){
+  answered=false;
+  const list=TESTS[currentTestIdx],item=list[currentIndex];
+  selectedLetterTypes=new Array(item.letters.length).fill(null);
+  selectedSoundCount=null;
+  selectedSyllable=null;
+  document.getElementById("progress-badge").textContent="Cuvântul "+(currentIndex+1)+" din "+list.length;
+  document.getElementById("score-badge").textContent="Scor: "+score+" / "+currentIndex;
+  document.getElementById("feedback-section").style.display="none";
+  document.getElementById("submit-btn").style.display="block";
+  document.getElementById("submit-btn").disabled=true;
+
+  const lc=document.getElementById("letters-container");
+  lc.style.cssText="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;";
+  lc.innerHTML="";
+  item.letters.forEach((ch,idx)=>{
+    const box=document.createElement("div");
+    box.style.cssText="display:flex;flex-direction:column;align-items:center;gap:8px;";
+    box.innerHTML='<div style="width:54px;height:60px;background:#273549;border:2px solid #60a5fa;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800;text-transform:uppercase;color:#fff;">'+ch+'</div><button type="button" id="lbtn-'+idx+'" onclick="cycleLetter('+idx+')" style="min-width:60px;padding:6px 8px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#e2e8f0;font-weight:700;font-size:.82rem;cursor:pointer;">Alege</button>';
+    lc.appendChild(box);
+  });
+
+  const sc=document.getElementById("sounds-container");
+  sc.innerHTML="";
+  item.soundOpts.forEach(num=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="opt-btn";
+    btn.textContent=num+" sunete";
+    btn.onclick=()=>selectSound(num,btn);
+    sc.appendChild(btn);
+  });
+
+  const syc=document.getElementById("syllables-container");
+  syc.innerHTML="";
+  item.sylOpts.forEach(syl=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="opt-btn";
+    btn.textContent=syl;
+    btn.onclick=()=>selectSyllable(syl,btn);
+    syc.appendChild(btn);
+  });
+}
+
+function cycleLetter(idx){
+  if(answered)return;
+  const cur=selectedLetterTypes[idx];
+  const nextIdx=cur===null?0:(CYCLE_OPTIONS.indexOf(cur)+1)%CYCLE_OPTIONS.length;
+  const val=CYCLE_OPTIONS[nextIdx];
+  selectedLetterTypes[idx]=val;
+  const btn=document.getElementById("lbtn-"+idx);
+  btn.textContent=val;
+  const colors={
+    "V":"background:#1d4ed8;border-color:#60a5fa;color:#fff;",
+    "C":"background:#7e22ce;border-color:#c084fc;color:#fff;",
+    "SV":"background:#b45309;border-color:#fbbf24;color:#fff;",
+    "–":"background:#475569;border-color:#94a3b8;color:#fff;",
+    "C+C":"background:#be123c;border-color:#fb7185;color:#fff;"
+  };
+  btn.style.cssText="min-width:60px;padding:6px 8px;border-radius:8px;border:1px solid #64748b;font-weight:700;font-size:.82rem;cursor:pointer;"+colors[val];
+  checkReady();
+}
+
+function selectSound(num,btnEl){if(answered)return;selectedSoundCount=num;document.querySelectorAll("#sounds-container .opt-btn").forEach(b=>b.classList.remove("active"));btnEl.classList.add("active");checkReady()}
+function selectSyllable(syl,btnEl){if(answered)return;selectedSyllable=syl;document.querySelectorAll("#syllables-container .opt-btn").forEach(b=>b.classList.remove("active"));btnEl.classList.add("active");checkReady()}
+function checkReady(){document.getElementById("submit-btn").disabled=!(selectedLetterTypes.every(v=>v!==null)&&selectedSoundCount!==null&&selectedSyllable!==null)}
+document.getElementById("submit-btn").onclick=()=>{if(answered)return;answered=true;const list=TESTS[currentTestIdx],item=list[currentIndex],lettersOk=item.types.every((t,i)=>t===selectedLetterTypes[i]),soundsOk=selectedSoundCount===item.sounds,sylOk=item.correctSyl.includes(selectedSyllable),isAllCorrect=lettersOk&&soundsOk&&sylOk;if(isAllCorrect)score++;document.getElementById("score-badge").textContent="Scor: "+score+" / "+(currentIndex+1);userChoices.push({word:item.word,letters:item.letters,userTypes:[...selectedLetterTypes],correctTypes:item.types,userSounds:selectedSoundCount,correctSounds:item.sounds,userSyl:selectedSyllable,correctSyl:item.correctSyl.join(" / "),isAllCorrect,note:item.note});document.querySelectorAll(".type-btn,.opt-btn").forEach(b=>b.disabled=true);document.getElementById("submit-btn").style.display="none";const uc=document.getElementById("user-fb-card");uc.className="fb-card "+(isAllCorrect?"correct":"wrong");document.getElementById("user-status-label").textContent=isAllCorrect?"✓ Răspuns corect":"✕ Răspuns greșit";document.getElementById("user-sounds-fb").innerHTML="Sunete alese: "+selectedSoundCount+" "+(soundsOk?"✓":"✕");document.getElementById("user-syllables-fb").innerHTML='Silabe alese: "'+selectedSyllable+'" '+(sylOk?"✓":"✕");const ut=document.getElementById("user-letters-fb");ut.innerHTML="";item.letters.forEach((ch,idx)=>{const ok=selectedLetterTypes[idx]===item.types[idx];ut.innerHTML+='<span class="mini-tag '+(ok?"ok":"bad")+'">'+ch+': '+selectedLetterTypes[idx]+''});document.getElementById("off-sounds-fb").innerHTML="Sunete reale: "+item.sounds+"";document.getElementById("off-syllables-fb").innerHTML='Silabe corecte: "'+item.correctSyl.join(" / ")+'"';const ot=document.getElementById("off-letters-fb");ot.innerHTML="";item.letters.forEach((ch,idx)=>{ot.innerHTML+=''+ch+': '+item.types[idx]+''});document.getElementById("explanation-text").innerHTML="Explicație DOOM 3: "+item.note;const nb=document.getElementById("next-btn");nb.textContent=currentIndex<list.length-1?"Următorul cuvânt →":"Vezi rezumatul final";document.getElementById("feedback-section").style.display="block"};
+document.getElementById("next-btn").onclick=()=>{const list=TESTS[currentTestIdx];if(currentIndex<list.length-1){currentIndex++;initWord()}else showSummary()};
+function showSummary(){const list=TESTS[currentTestIdx];document.getElementById("game-area").style.display="none";document.getElementById("summary-area").style.display="block";document.getElementById("summary-title").textContent="Rezumatul Testului "+(currentTestIdx+1);document.getElementById("final-score-text").textContent="Ai obținut "+score+" puncte din "+list.length+" ("+Math.round(score/list.length*100)+"%).";renderSummary("all",document.querySelector(".filter-btn"))}
+function renderSummary(filter,btnEl){document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));if(btnEl)btnEl.classList.add("active");const list=document.getElementById("summary-list");list.innerHTML="";const filtered=filter==="wrong"?userChoices.filter(c=>!c.isAllCorrect):userChoices;if(filtered.length===0){list.innerHTML='Felicitări! Nu ai niciun răspuns greșit la acest test.';return}filtered.forEach(c=>{const div=document.createElement("div");div.className="summary-item "+(c.isAllCorrect?"":"wrong");const uMap=c.letters.map((l,i)=>l+"("+c.userTypes[i]+")").join(" "),cMap=c.letters.map((l,i)=>l+"("+c.correctTypes[i]+")").join(" ");div.innerHTML=''+c.word+''+(c.isAllCorrect?'✓ Răspuns corect':'✕ Răspuns greșit')+'Alegerea ta: '+c.userSounds+' sunete | "'+c.userSyl+'" | '+uMap+'Norma DOOM 3: '+c.correctSounds+' sunete | "'+c.correctSyl+'" | '+cMap+''+c.note+'';list.appendChild(div)})}
+function restartGame(){currentIndex=0;score=0;userChoices=[];document.getElementById("summary-area").style.display="none";document.getElementById("game-area").style.display="block";initWord()}
+initWord();
+
+</script>
+</body>
+</html>
